@@ -6,9 +6,7 @@
 <title>WHO SAID THAT? | CES 2027</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   font-family: Arial, sans-serif;
@@ -106,17 +104,10 @@ button.secondary {
   border-bottom: 1px solid #ddd;
 }
 
-.correct {
-  color: #17633c;
-}
+.correct { color: #17633c; }
+.incorrect { color: #a52c2c; }
 
-.incorrect {
-  color: #a52c2c;
-}
-
-a {
-  color: #164487;
-}
+a { color: #164487; }
 
 footer {
   font-size: 12px;
@@ -139,4 +130,207 @@ footer {
 <main>
 
 <h1>WHO SAID THAT?</h1>
-<p class="subtitle">CES 2027
+<p class="subtitle">CES 2027 Edition</p>
+
+<p>
+Five companies exhibiting at CES 2027.
+Five statements taken from their official exhibitor descriptions.
+</p>
+
+<p>
+<strong>Can you match each statement to its company?</strong>
+</p>
+
+<div class="companies">
+  <strong>Companies</strong><br>
+  Kodamai · Blits.ai · Intellicon Solutions · DeciZone · Priver
+  <p class="rule">Use each company only once.</p>
+</div>
+
+<form id="game">
+  <div id="questions"></div>
+
+  <button type="submit">Reveal Answers</button>
+  <button type="button" class="secondary" id="restart">
+    Start Over
+  </button>
+</form>
+
+<div id="results" aria-live="polite"></div>
+
+<p style="margin-top:24px">
+  <strong>Observations</strong><br>
+  Share your observations in the comments on the LinkedIn
+  post where you found this game.
+</p>
+
+<footer>
+Source: Official CES 2027 exhibitor directory.
+Statements preserve the published wording, except company names
+have been removed where necessary.
+<br><br>
+Your answers are scored in your browser and are not
+submitted or stored.
+</footer>
+
+</main>
+
+<script>
+const companies = [
+  "Kodamai",
+  "Blits.ai",
+  "Intellicon Solutions",
+  "DeciZone",
+  "Priver"
+];
+
+const questions = [
+  {
+    text: "Gets enterprise AI agents out of pilot and into production, with security, governance and trust built in.",
+    answer: "Kodamai",
+    source: "https://exhibitors.ces.tech/8_0/exhibitor/exhibitor-details.cfm?exhid=001Pp00002XcIhRIAV"
+  },
+  {
+    text: "Our secure, model-agnostic enterprise platform and expert team take AI from pilot into production.",
+    answer: "Blits.ai",
+    source: "https://exhibitors.ces.tech/8_0/exhibitor/exhibitor-details.cfm?exhid=001Pp00002UZwKPIA1"
+  },
+  {
+    text: "It turns SOPs into reusable AI skills and runs on-premise or hybrid, so design and process data stay in-house.",
+    answer: "Intellicon Solutions",
+    source: "https://exhibitors.ces.tech/8_0/exhibitor/exhibitor-details.cfm?exhid=001Pp00002UlWJvIAN"
+  },
+  {
+    text: "Delivers adaptable AI agents governed by human control, grounded in interactive decision trees.",
+    answer: "DeciZone",
+    source: "https://exhibitors.ces.tech/8_0/exhibitor/exhibitor-details.cfm?exhid=0013A00001UbZZSQA3"
+  },
+  {
+    text: "Our agent controller works outside the AI: it limits what an agent can do and send, and keeps records anyone can verify.",
+    answer: "Priver",
+    source: "https://exhibitors.ces.tech/8_0/exhibitor/exhibitor-details.cfm?exhid=001Pp00002by9esIAA"
+  }
+];
+
+const container = document.getElementById("questions");
+
+questions.forEach((q, i) => {
+  const card = document.createElement("div");
+  card.className = "card";
+
+  const number = document.createElement("div");
+  number.className = "number";
+  number.textContent =
+    "STATEMENT " + String.fromCharCode(65 + i);
+
+  const quote = document.createElement("blockquote");
+  quote.textContent = "“" + q.text + "”";
+
+  const label = document.createElement("label");
+  label.textContent = "Company";
+  label.htmlFor = "q" + i;
+
+  const select = document.createElement("select");
+  select.id = "q" + i;
+
+  const blank = document.createElement("option");
+  blank.value = "";
+  blank.textContent = "Select a company";
+  select.appendChild(blank);
+
+  companies.forEach(name => {
+    const option = document.createElement("option");
+    option.value = name;
+    option.textContent = name;
+    select.appendChild(option);
+  });
+
+  card.append(number, quote, label, select);
+  container.appendChild(card);
+});
+
+document.getElementById("game").addEventListener(
+  "submit",
+  function(e) {
+    e.preventDefault();
+
+    const selections = questions.map((q, i) =>
+      document.getElementById("q" + i).value
+    );
+
+    const results = document.getElementById("results");
+    results.replaceChildren();
+
+    if (selections.some(v => !v)) {
+      results.textContent =
+        "Please select a company for every statement.";
+      return;
+    }
+
+    if (new Set(selections).size !== companies.length) {
+      results.textContent =
+        "Please use each company only once.";
+      return;
+    }
+
+    const score = questions.filter(
+      (q, i) => selections[i] === q.answer
+    ).length;
+
+    const heading = document.createElement("h2");
+    heading.textContent = "Your Score: " + score + " / 5";
+    results.appendChild(heading);
+
+    const subheading = document.createElement("h3");
+    subheading.textContent = "Answers";
+    results.appendChild(subheading);
+
+    questions.forEach((q, i) => {
+      const row = document.createElement("div");
+      row.className = "answer";
+
+      const title = document.createElement("strong");
+      title.textContent =
+        String.fromCharCode(65 + i) + ". " + q.answer;
+
+      const detail = document.createElement("p");
+
+      detail.className =
+        selections[i] === q.answer
+          ? "correct"
+          : "incorrect";
+
+      detail.textContent =
+        selections[i] === q.answer
+          ? "Correct"
+          : "Your answer: " + selections[i];
+
+      const link = document.createElement("a");
+      link.href = q.source;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent =
+        "Optional: view original CES description";
+
+      row.append(title, detail, link);
+      results.appendChild(row);
+    });
+
+    results.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  }
+);
+
+document.getElementById("restart").addEventListener(
+  "click",
+  () => {
+    document.getElementById("game").reset();
+    document.getElementById("results").replaceChildren();
+  }
+);
+</script>
+
+</body>
+</html>
