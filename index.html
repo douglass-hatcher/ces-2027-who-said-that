@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WHO SAID THAT? | CES 2027</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f3f6fa;color:#172334;margin:0;padding:24px}
+main{max-width:750px;margin:auto;background:white;padding:30px;border-radius:16px}
+h1{font-size:34px;margin-bottom:5px}
+.subtitle{color:#526174;margin-bottom:25px}
+.companies{background:#eaf0f8;padding:18px;border-radius:10px;line-height:2}
+.card{padding:22px 0;border-bottom:1px solid #ddd}
+.number{font-size:13px;font-weight:bold;color:#2259a6}
+blockquote{font-size:19px;line-height:1.5;margin:12px 0}
+select,textarea{width:100%;padding:12px;border:1px solid #aaa;border-radius:7px;font-size:16px}
+textarea{height:110px}
+label{display:block;margin:12px 0 7px;font-weight:bold}
+button{background:#164487;color:white;border:0;padding:13px 22px;border-radius:8px;cursor:pointer;font-size:16px;margin-top:18px}
+button.secondary{background:#e5eaf1;color:#172334;margin-left:8px}
+#results{margin-top:25px}
+.answer{padding:13px 0;border-bottom:1px solid #ddd}
+a{color:#164487}
+footer{font-size:12px;color:#64748b;margin-top:30px;line-height:1.6}
+</style>
+</head>
+<body>
+<main>
+
+<h1>WHO SAID THAT?</h1>
+<p class="subtitle">CES 2027 Edition</p>
+
+<p>Five companies exhibiting at CES 2027. Five statements taken from their official exhibitor descriptions.</p>
+<p><strong>Can you match each statement to its company?</strong></p>
+
+<div class="companies">
+<strong>Companies</strong><br>
+Kodamai · Blits.ai · Intellicon Solutions · DeciZone · Priver
+</div>
+
+<form id="game">
+<div id="questions"></div>
+
+<label for="observations">Observations</label>
+<textarea id="observations"></textarea>
+
+<button type="submit">Reveal Answers</button>
+<button type="button" class="secondary" onclick="location.reload()">Start Over</button>
+</form>
+
+<div id="results" aria-live="polite"></div>
+
+<footer>
+Source: Official CES 2027 exhibitor directory.
+Statements preserve the published wording, except company names
+have been removed where necessary.
+Responses and observations are not collected or stored.
+</footer>
+
+</main>
+
+<script>
+const companies=[
+"Kodamai",
+"Blits.ai",
+"Intellicon Solutions",
+"DeciZone",
+"Priver"
+];
+
+const questions=[
+{
+text:"Gets enterprise AI agents out of pilot and into production, with security, governance and trust built in.",
+answer:"Kodamai",
+source:"https://exhibitors.ces.tech/8_0/exhibitor/exhibitor-details.cfm?exhid=001Pp00002XcIhRIAV"
+},
+{
+text:"Our secure, model-agnostic enterprise platform and expert team take AI from pilot into production.",
+answer:"Blits.ai",
+source:"https://exhibitors.ces.tech/8_0/exhibitor/exhibitor-details.cfm?exhid=001Pp00002UZwKPIA1"
+},
+{
+text:"It turns SOPs into reusable AI skills and runs on-premise or hybrid, so design and process data stay in-house.",
+answer:"Intellicon Solutions",
+source:"https://exhibitors.ces.tech/8_0/exhibitor/exhibitor-details.cfm?exhid=001Pp00002UlWJvIAN"
+},
+{
+text:"Delivers adaptable AI agents governed by human control, grounded in interactive decision trees.",
+answer:"DeciZone",
+source:"https://exhibitors.ces.tech/8_0/exhibitor/exhibitor-details.cfm?exhid=0013A00001UbZZSQA3"
+},
+{
+text:"Our agent controller works outside the AI: it limits what an agent can do and send, and keeps records anyone can verify.",
+answer:"Priver",
+source:"https://exhibitors.ces.tech/8_0/exhibitor/exhibitor-details.cfm?exhid=001Pp00002by9esIAA"
+}
+];
+
+const container=document.getElementById("questions");
+
+questions.forEach((q,i)=>{
+const card=document.createElement("div");
+card.className="card";
+
+const number=document.createElement("div");
+number.className="number";
+number.textContent="STATEMENT "+String.fromCharCode(65+i);
+
+const quote=document.createElement("blockquote");
+quote.textContent="“"+q.text+"”";
+
+const label=document.createElement("label");
+label.textContent="Company";
+label.htmlFor="q"+i;
+
+const select=document.createElement("select");
+select.id="q"+i;
+
+const blank=document.createElement("option");
+blank.value="";
+blank.textContent="Select a company";
+select.appendChild(blank);
+
+companies.forEach(name=>{
+const option=document.createElement("option");
+option.value=name;
+option.textContent=name;
+select.appendChild(option);
+});
+
+card.append(number,quote,label,select);
+container.appendChild(card);
+});
+
+document.getElementById("game").addEventListener("submit",function(e){
+e.preventDefault();
+
+const selections=questions.map((q,i)=>
+document.getElementById("q"+i).value
+);
+
+const results=document.getElementById("results");
+results.replaceChildren();
+
+if(selections.some(v=>!v)){
+results.textContent="Please select a company for every statement.";
+return;
+}
+
+if(new Set(selections).size!==companies.length){
+results.textContent="Please use each company once.";
+return;
+}
+
+let score=0;
+
+questions.forEach((q,i)=>{
+if(selections[i]===q.answer)score++;
+});
+
+const heading=document.createElement("h2");
+heading.textContent="Your Score: "+score+" / 5";
+results.appendChild(heading);
+
+const subheading=document.createElement("h3");
+subheading.textContent="Answers and Sources";
+results.appendChild(subheading);
+
+questions.forEach((q,i)=>{
+const row=document.createElement("div");
+row.className="answer";
+
+const title=document.createElement("strong");
+title.textContent=String.fromCharCode(65+i)+". "+q.answer;
+
+const detail=document.createElement("p");
+detail.textContent="Your answer: "+selections[i];
+
+const link=document.createElement("a");
+link.href=q.source;
+link.target="_blank";
+link.rel="noopener noreferrer";
+link.textContent="View original CES description";
+
+row.append(title,detail,link);
+results.appendChild(row);
+});
+
+results.scrollIntoView({behavior:"smooth",block:"start"});
+});
+</script>
+
+</body>
+</html>
