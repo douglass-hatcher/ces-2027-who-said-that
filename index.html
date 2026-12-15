@@ -312,7 +312,10 @@ document.getElementById("game").addEventListener(
       link.textContent =
         "Optional: view original CES description";
 
-      row.append(title, detail, link);
+     const statement = document.createElement("blockquote");
+statement.textContent = "“" + q.text + "”";
+
+row.append(title, statement, detail, link);
       results.appendChild(row);
     });
 
